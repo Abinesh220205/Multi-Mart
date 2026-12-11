@@ -1,0 +1,77 @@
+# Local / demo stack:  postgres + redis + FastAPI backend + nginx (serves the React build and proxies /api and /uploads).
+#   cp .env.example .env && docker compose up --build
+#   docker compose exec backend python -m app.seed      # optional demo data
+# App: http://localhost:8080   ·   Swagger UI (development only): http://localhost:8000/docs
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-commerce}
+      POSTGRES_USER: ${POSTGRES_USER:-commerce}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-commerce}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-commerce} -d $${POSTGRES_DB:-commerce}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      ENV: ${ENV:-development}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-commerce}:${POSTGRES_PASSWORD:-commerce}@postgres:5432/${POSTGRES_DB:-commerce}
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env (copy .env.example)}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      BASE_DOMAIN: ${BASE_DOMAIN:-localhost}
+      TRUST_PROXY_HEADERS: "true"          # we sit behind nginx, which sets X-Real-IP
+      AUTO_APPROVE_TENANTS: ${AUTO_APPROVE_TENANTS:-false}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      RAZORPAY_MOCK: ${RAZORPAY_MOCK:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-no-reply@platform.local}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-admin@platform.test}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-Admin@12345}
+      UPLOAD_DIR: /srv/uploads
+      # The mock payment gateway keeps its state in-process, so use ONE worker while it is active (no Razorpay keys).
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
+    volumes:
+      - uploads:/srv/uploads
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+  uploads:

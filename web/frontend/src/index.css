@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 25% 98%;
+    --foreground: 224 40% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 40% 8%;
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 20% 95%;
+    --secondary-foreground: 220 20% 18%;
+    --muted: 220 20% 95%;
+    --muted-foreground: 220 9% 40%;
+    --accent: 220 20% 95%;
+    --accent-foreground: 220 20% 18%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 35%;
+    --warning: 32 95% 44%;
+    --border: 220 16% 90%;
+    --input: 220 14% 86%;
+    --ring: 243 75% 59%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 40% 8%;
+    --radius: 0.75rem;
+    --brand: hsl(var(--primary));
+    --brand-foreground: hsl(var(--primary-foreground));
+    --brand-soft: hsl(var(--primary) / 0.1);
+  }
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2; }
+  ::selection { background: hsl(var(--primary) / .2); }
+}
+
+@layer components {
+  .gradient-text { @apply bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-500 bg-clip-text text-transparent; }
+  .bg-dots { background-image: radial-gradient(hsl(var(--foreground) / .08) 1px, transparent 1px); background-size: 22px 22px; }
+  .bg-mesh {
+    background-image:
+      radial-gradient(60% 50% at 15% 10%, rgba(99,102,241,.35), transparent 60%),
+      radial-gradient(50% 45% at 85% 15%, rgba(236,72,153,.28), transparent 60%),
+      radial-gradient(60% 55% at 60% 95%, rgba(34,211,238,.22), transparent 60%);
+  }
+  .glass { @apply border border-white/40 bg-white/70 backdrop-blur-xl; }
+  .card-hover { @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lift; }
+  .reveal { animation: fade-up .6s ease-out both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ------------------------------------------------------------------ storefront looks
+   Each store picks one in Settings → Storefront. The theme only re-maps design tokens, so every
+   page (cart, checkout, account…) follows it automatically. */
+[data-store-theme="boutique"] {
+  --background: 30 20% 99%; --muted: 30 14% 95%; --border: 30 10% 88%; --radius: 0.125rem;
+}
+[data-store-theme="tech"] {
+  --background: 226 32% 6%; --foreground: 210 40% 96%;
+  --card: 226 28% 10%; --card-foreground: 210 40% 96%;
+  --popover: 226 28% 11%; --popover-foreground: 210 40% 96%;
+  --secondary: 226 24% 15%; --secondary-foreground: 210 40% 96%;
+  --muted: 226 24% 13%; --muted-foreground: 215 18% 68%;
+  --accent: 226 24% 17%; --accent-foreground: 210 40% 96%;
+  --border: 226 20% 20%; --input: 226 20% 24%; --radius: 0.5rem;
+  color-scheme: dark;
+}
+[data-store-theme="fresh"] {
+  --background: 138 45% 98%; --muted: 140 32% 94%; --border: 140 22% 87%; --radius: 1.1rem;
+}
+[data-store-theme="home"] {
+  --background: 38 35% 96%; --card: 38 45% 99%; --muted: 36 28% 91%; --muted-foreground: 28 10% 36%;
+  --border: 34 22% 84%; --input: 34 20% 80%; --radius: 0.2rem;
+}
+[data-store-theme="boutique"] :is(h1, h2, h3, h4),
+[data-store-theme="home"] :is(h1, h2, h3, h4) { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+[data-store-theme="tech"] :is(h1, h2, h3, h4) { font-family: "Space Grotesk", Inter, sans-serif; letter-spacing: -0.02em; }
+[data-store-theme="tech"] .tech-grid {
+  background-image: linear-gradient(hsl(var(--border) / .5) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border) / .5) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
